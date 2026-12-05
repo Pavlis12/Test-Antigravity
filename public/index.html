@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculus Studio — Derivatives, Integrals & Saved Equations</title>
+  <link rel="stylesheet" href="/vendor/katex/katex.min.css" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <h1 class="brand-title">Calculus Studio</h1>
+        <p class="brand-sub">Symbolic &amp; Numerical Differentiation and Integration</p>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="favorites-toggle-btn" class="btn btn-ghost btn-sm" type="button" aria-expanded="false" aria-controls="favorites-drawer">
+          Favorites (<span id="favorites-count">0</span>)
+        </button>
+
+        <div id="auth-guest-controls" class="auth-controls">
+          <button id="open-auth-btn" class="btn btn-primary btn-sm" type="button">
+            Sign In / Register
+          </button>
+        </div>
+
+        <div id="auth-user-controls" class="auth-controls hidden">
+          <div class="user-pill">
+            <span id="user-avatar" class="avatar-dot">U</span>
+            <div class="user-meta">
+              <span id="user-display-name" class="user-name">User</span>
+              <span id="user-handle" class="user-handle">@user</span>
+            </div>
+          </div>
+          <button id="logout-btn" class="btn btn-ghost btn-sm" type="button">Sign Out</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="calculator-column" aria-label="Calculus Calculator">
+      <div class="panel calculator-panel">
+        <div class="mode-tabs" role="tablist" aria-label="Calculation Mode">
+          <button class="mode-tab active" data-mode="derivative" role="tab" aria-selected="true" type="button">
+            <span class="tab-sym">d/dx</span> Derivative
+          </button>
+          <button class="mode-tab" data-mode="indefinite_integral" role="tab" aria-selected="false" type="button">
+            <span class="tab-sym">∫</span> Indefinite Integral
+          </button>
+          <button class="mode-tab" data-mode="definite_integral" role="tab" aria-selected="false" type="button">
+            <span class="tab-sym">∫ₐᵇ</span> Definite Integral
+          </button>
+        </div>
+
+        <form id="calc-form" class="calc-form">
+          <div class="expr-row">
+            <label for="expression-input" class="field-label">Function f(<span id="var-label-inline">x</span>)</label>
+            <div class="expr-input-wrap">
+              <input
+                id="expression-input"
+                name="expression"
+                type="text"
+                class="expr-input"
+                value="x^3 * sin(x)"
+                placeholder="e.g. x^3 * sin(x), exp(-x^2), ln(x^2 + 1)"
+                autocomplete="off"
+                spellcheck="false"
+                required
+              />
+              <button id="calc-submit-btn" class="btn btn-primary" type="submit">
+                Calculate
+              </button>
+            </div>
+          </div>
+
+          <div class="palette-row" aria-label="Quick Math Symbols">
+            <span class="palette-label">Insert:</span>
+            <button type="button" class="chip" data-insert="x^2">x²</button>
+            <button type="button" class="chip" data-insert="sqrt()">√x</button>
+            <button type="button" class="chip" data-insert="sin()">sin</button>
+            <button type="button" class="chip" data-insert="cos()">cos</button>
+            <button type="button" class="chip" data-insert="tan()">tan</button>
+            <button type="button" class="chip" data-insert="ln()">ln</button>
+            <button type="button" class="chip" data-insert="exp()">exp</button>
+            <button type="button" class="chip" data-insert="pi">π</button>
+            <button type="button" class="chip" data-insert="e^()">eˣ</button>
+          </div>
+
+          <div class="params-grid">
+            <div class="field-group">
+              <label for="variable-input" class="field-label">Variable</label>
+              <input id="variable-input" type="text" class="text-input" value="x" maxlength="12" />
+            </div>
+
+            <div id="derivative-params" class="params-subgrid">
+              <div class="field-group">
+                <label for="order-select" class="field-label">Order</label>
+                <select id="order-select" class="text-input">
+                  <option value="1" selected>1st (f')</option>
+                  <option value="2">2nd (f'')</option>
+                  <option value="3">3rd (f''')</option>
+                  <option value="4">4th (f⁽⁴⁾)</option>
+                  <option value="5">5th (f⁽⁵⁾)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="eval-at-input" class="field-label">Evaluate at (optional)</label>
+                <input id="eval-at-input" type="text" class="text-input" placeholder="e.g. pi/2 or 1.5" />
+              </div>
+            </div>
+
+            <div id="definite-params" class="params-subgrid hidden">
+              <div class="field-group">
+                <label for="lower-bound-input" class="field-label">Lower bound (a)</label>
+                <input id="lower-bound-input" type="text" class="text-input" value="0" placeholder="e.g. 0 or -pi" />
+              </div>
+              <div class="field-group">
+                <label for="upper-bound-input" class="field-label">Upper bound (b)</label>
+                <input id="upper-bound-input" type="text" class="text-input" value="pi" placeholder="e.g. 3 or pi" />
+              </div>
+            </div>
+          </div>
+
+          <div class="examples-row">
+            <span class="palette-label">Examples:</span>
+            <button type="button" class="example-btn" data-mode="derivative" data-expr="x^3 * sin(x)" data-eval="">x³ sin(x)</button>
+            <button type="button" class="example-btn" data-mode="derivative" data-expr="ln(x^2 + 1)" data-eval="2">ln(x² + 1) @ 2</button>
+            <button type="button" class="example-btn" data-mode="indefinite_integral" data-expr="x * exp(x)">∫ x eˣ dx</button>
+            <button type="button" class="example-btn" data-mode="definite_integral" data-expr="sin(x)" data-a="0" data-b="pi">∫₀^π sin(x) dx</button>
+            <button type="button" class="example-btn" data-mode="definite_integral" data-expr="exp(-x^2)" data-a="-2" data-b="2">∫₋₂² e^(-x²) dx</button>
+          </div>
+        </form>
+
+        <div id="calc-error" class="alert-error hidden" role="alert"></div>
+      </div>
+
+      <!-- Result Panel -->
+      <div id="result-panel" class="panel result-panel">
+        <div class="result-header">
+          <div>
+            <span class="section-eyebrow">Computed Result</span>
+            <p id="result-note" class="result-note">Enter a function and click Calculate.</p>
+          </div>
+          <div class="result-actions">
+            <button id="copy-text-btn" class="btn btn-ghost btn-xs" type="button" title="Copy plain expression">
+              Copy Text
+            </button>
+            <button id="copy-latex-btn" class="btn btn-ghost btn-xs" type="button" title="Copy LaTeX">
+              Copy LaTeX
+            </button>
+            <button id="save-favorite-trigger" class="btn btn-accent btn-xs" type="button">
+              ★ Save Favorite
+            </button>
+          </div>
+        </div>
+
+        <div class="math-stage">
+          <div class="math-box">
+            <div class="math-box-label">Problem</div>
+            <div id="problem-katex" class="katex-render"></div>
+          </div>
+          <div class="math-equals" aria-hidden="true">=</div>
+          <div class="math-box math-box-answer">
+            <div class="math-box-label">Result</div>
+            <div id="result-katex" class="katex-render"></div>
+            <div id="result-raw" class="result-raw"></div>
+          </div>
+        </div>
+
+        <!-- Save Favorite Drawer -->
+        <form id="save-favorite-form" class="save-drawer hidden">
+          <div class="save-drawer-grid">
+            <div class="field-group">
+              <label for="fav-title-input" class="field-label">Favorite Title</label>
+              <input id="fav-title-input" type="text" class="text-input" placeholder="e.g. Product rule oscillation" maxlength="120" required />
+            </div>
+            <div class="field-group">
+              <label for="fav-notes-input" class="field-label">Notes (optional)</label>
+              <input id="fav-notes-input" type="text" class="text-input" placeholder="Why this equation matters..." maxlength="500" />
+            </div>
+          </div>
+          <div class="save-drawer-actions">
+            <button id="cancel-save-fav" class="btn btn-ghost btn-sm" type="button">Cancel</button>
+            <button class="btn btn-primary btn-sm" type="submit">Save to My Favorites</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Interactive Graph Panel -->
+      <div class="panel plot-panel">
+        <div class="plot-header">
+          <div>
+            <span class="section-eyebrow">Interactive Function Plot</span>
+            <div id="plot-legend" class="plot-legend"></div>
+          </div>
+          <div id="plot-readout" class="plot-readout">Hover plot to inspect values</div>
+        </div>
+        <div class="plot-wrap">
+          <svg id="plot-svg" viewBox="0 0 720 300" role="img" aria-label="Function plot"></svg>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Favorites Drawer (opened from Favorites button in header) -->
+  <div id="favorites-drawer" class="drawer-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="favorites-drawer-title">
+    <aside class="drawer-panel">
+      <div class="favorites-header">
+        <div>
+          <span class="section-eyebrow">Personal Library</span>
+          <h2 id="favorites-drawer-title" class="favorites-title">Favorite Equations</h2>
+        </div>
+        <button id="close-favorites-drawer" class="btn-icon" type="button" aria-label="Close favorites">✕</button>
+      </div>
+
+      <div id="favorites-signed-out" class="empty-state">
+        <h3>Sign in to view your favorites</h3>
+        <p>
+          Use <strong>Sign In / Register</strong> in the header to save derivatives and integrals and reload them anytime.
+        </p>
+      </div>
+
+      <div id="favorites-signed-in" class="drawer-signed-in hidden">
+        <div class="favorites-toolbar">
+          <input
+            id="favorites-search"
+            type="search"
+            class="text-input"
+            placeholder="Search favorites..."
+            aria-label="Search favorite equations"
+          />
+          <div class="filter-pills" role="group" aria-label="Filter favorites by type">
+            <button type="button" class="filter-pill active" data-filter="all">All</button>
+            <button type="button" class="filter-pill" data-filter="derivative">Derivatives</button>
+            <button type="button" class="filter-pill" data-filter="integral">Integrals</button>
+          </div>
+        </div>
+
+        <div id="favorites-list" class="favorites-list"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Auth Modal (triggered from header) -->
+  <div id="auth-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="auth-modal-title">Sign In to Calculus Studio</h2>
+        <button id="close-auth-modal" class="btn-icon" type="button" aria-label="Close modal">✕</button>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab active" data-auth-tab="login">Sign In</button>
+        <button type="button" class="auth-tab" data-auth-tab="register">Create Account</button>
+      </div>
+
+      <form id="auth-form" class="auth-form">
+        <div class="field-group">
+          <label for="auth-username" class="field-label">Username</label>
+          <input id="auth-username" type="text" class="text-input" placeholder="e.g. euler_fan" autocomplete="username" required />
+        </div>
+
+        <div id="auth-display-name-group" class="field-group hidden">
+          <label for="auth-display-name" class="field-label">Display Name</label>
+          <input id="auth-display-name" type="text" class="text-input" placeholder="e.g. Ada Lovelace" />
+        </div>
+
+        <div class="field-group">
+          <label for="auth-password" class="field-label">Password</label>
+          <input id="auth-password" type="password" class="text-input" placeholder="At least 6 characters" autocomplete="current-password" required />
+        </div>
+
+        <div id="auth-error" class="alert-error hidden" role="alert"></div>
+
+        <div class="modal-actions">
+          <button id="auth-demo-fill" class="btn btn-ghost btn-sm" type="button">
+            Use Demo (demo / calculus123)
+          </button>
+          <button id="auth-submit-btn" class="btn btn-primary" type="submit">Sign In</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="/vendor/katex/katex.min.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

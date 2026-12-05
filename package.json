@@ -1,0 +1,17 @@
+{
+  "name": "calculus-studio",
+  "version": "1.0.0",
+  "description": "Symbolic & numerical derivative and integral calculator with user authentication and favorite equations",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "katex": "^0.16.21",
+    "mathjs": "^14.0.1",
+    "nerdamer": "^1.1.13"
+  }
+}
